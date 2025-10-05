@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LTC-DOGE-MEWC Solo Mining Dashboard</title>
+    <link rel="stylesheet" href="/static/dashboard.css" />
+    <link rel="icon" type="image/png" href="/static/litecoin-logo.png" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>
+        <img
+          src="/static/litecoin-logo.png"
+          alt="LTC"
+          class="logo"
+          onerror="this.style.display='none'"
+        />
+        LTC-DOGE-MEWC Solo Mining Dashboard
+        <img
+          src="/static/dogecoin-logo.png"
+          alt="DOGE"
+          class="logo"
+          onerror="this.style.display='none'"
+        />
+        <img
+          src="/static/meowcoin-logo.png"
+          alt="MEWC"
+          class="logo"
+          onerror="this.style.display='none'"
+        />
+      </h1>
+
+      <div class="stats-grid">
+        <div
+          class="stat-card"
+          title="Current aggregated rolling hashrate (5m window). Toggle shows Instant (raw window) vs EMA (smoothed)."
+        >
+          <h3
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            <span>Total Hashrate</span>
+            <label
+              style="
+                font-size: 0.55em;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                cursor: pointer;
+                opacity: 0.8;
+              "
+            >
+              <input
+                type="checkbox"
+                id="mode-toggle-hashrate"
+                style="accent-color: #05a532; cursor: pointer"
+              />
+              <span
+                title="Toggle between EMA (smoothed) and Instant (raw) aggregate hashrate"
+                >Instant</span
+              >
+            </label>
+          </h3>
+          <div style="display: flex; align-items: baseline; gap: 10px">
+            <div class="value" id="total-hashrate">0.00</div>
+            <div class="unit" id="total-hashrate-unit">H/s</div>
+            <div
+              id="total-hashrate-conf"
+              style="
+                font-size: 0.55em;
+                letter-spacing: 0.5px;
+                padding: 4px 8px;
+                border-radius: 16px;
+                background: rgba(255, 255, 255, 0.18);
+                display: none;
+              "
+            >
+              ±100%
+            </div>
+          </div>
+          <div class="subtext" id="hashrate-subtext">
+            Waiting for first share…
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Active Miners</h3>
+          <div class="value" id="miner-count">0</div>
+          <div class="unit">Connected</div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Blocks found in the last 24h and all-time total (accepted only)"
+        >
+          <h3>
+            <img
+              src="/static/litecoin-logo.png"
+              alt="LTC"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            LTC Blocks
+          </h3>
+          <div class="value" id="ltc-blocks">0</div>
+          <div class="unit">24h</div>
+          <div class="subtext" id="ltc-blocks-alltime">All time: 0</div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Blocks found in the last 24h and all-time total (accepted only)"
+        >
+          <h3>
+            <img
+              src="/static/dogecoin-logo.png"
+              alt="DOGE"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            DOGE Blocks
+          </h3>
+          <div class="value" id="doge-blocks">0</div>
+          <div class="unit">24h</div>
+          <div class="subtext" id="doge-blocks-alltime">All time: 0</div>
+        </div>
+
+        <div class="stat-card" title="MEWC blocks found in last 24h">
+          <h3>
+            <img
+              src="/static/meowcoin-logo.png"
+              alt="MEWC"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            MEWC Blocks
+          </h3>
+          <div class="value" id="mewc-blocks">0</div>
+          <div class="unit">24h</div>
+          <div class="subtext" id="mewc-blocks-alltime">All time: 0</div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Accepted vs total submitted shares over last 24h"
+        >
+          <h3>Acceptance Rate</h3>
+          <div class="value" id="acceptance-rate">100.0</div>
+          <div class="unit">%</div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Current LTC blockchain height and network difficulty"
+        >
+          <h3>
+            <img
+              src="/static/litecoin-logo.png"
+              alt="LTC"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            LTC Network
+          </h3>
+          <div class="value" id="ltc-height" style="font-size: 1.8em">—</div>
+          <div class="unit">Block Height</div>
+          <div class="subtext" style="margin-top: 8px">
+            <span style="opacity: 0.7">Difficulty:</span>
+            <span id="ltc-difficulty" style="font-weight: 600">—</span>
+          </div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Current DOGE blockchain height and network difficulty"
+        >
+          <h3>
+            <img
+              src="/static/dogecoin-logo.png"
+              alt="DOGE"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            DOGE Network
+          </h3>
+          <div class="value" id="doge-height" style="font-size: 1.8em">—</div>
+          <div class="unit">Block Height</div>
+          <div class="subtext" style="margin-top: 8px">
+            <span style="opacity: 0.7">Difficulty:</span>
+            <span id="doge-difficulty" style="font-weight: 600">—</span>
+          </div>
+        </div>
+
+        <div
+          class="stat-card"
+          title="Current MEWC blockchain height and network difficulty"
+        >
+          <h3>
+            <img
+              src="/static/meowcoin-logo.png"
+              alt="MEWC"
+              class="chain-logo"
+              onerror="this.style.display='none'"
+            />
+            MEWC Network
+          </h3>
+          <div class="value" id="mewc-height" style="font-size: 1.8em">—</div>
+          <div class="unit">Block Height</div>
+          <div class="subtext" style="margin-top: 8px">
+            <span style="opacity: 0.7">Difficulty:</span>
+            <span id="mewc-difficulty" style="font-weight: 600">—</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Total Shares</h3>
+          <div class="value" id="total-shares">0</div>
+          <div class="unit">24h</div>
+        </div>
+        <div
+          class="stat-card"
+          title="Shares submitted (accepted + rejected) since the last found block on either chain"
+        >
+          <h3>Shares Since Block</h3>
+          <div class="value" id="shares-since-block">—</div>
+          <div class="unit" id="shares-since-block-age">—</div>
+        </div>
+        <div
+          class="stat-card"
+          title="Estimated time to find a block based on current EMA hashrate and network difficulty (statistical average)"
+        >
+          <h3>Time To Find</h3>
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              margin-top: 8px;
+            "
+          >
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <img
+                src="/static/litecoin-logo.png"
+                alt="LTC"
+                class="chain-logo"
+                style="width: 16px; height: 16px; vertical-align: middle"
+                onerror="this.style.display='none'"
+              />
+              <span style="font-size: 0.7em; opacity: 0.7; min-width: 35px"
+                >LTC:</span
+              >
+              <span id="ttf-ltc" class="value" style="font-size: 1.4em">—</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <img
+                src="/static/dogecoin-logo.png"
+                alt="DOGE"
+                class="chain-logo"
+                style="width: 16px; height: 16px; vertical-align: middle"
+                onerror="this.style.display='none'"
+              />
+              <span style="font-size: 0.7em; opacity: 0.7; min-width: 35px"
+                >DOGE:</span
+              >
+              <span id="ttf-doge" class="value" style="font-size: 1.4em"
+                >—</span
+              >
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <img
+                src="/static/meowcoin-logo.png"
+                alt="MEWC"
+                class="chain-logo"
+                style="width: 16px; height: 16px; vertical-align: middle"
+                onerror="this.style.display='none'"
+              />
+              <span style="font-size: 0.7em; opacity: 0.7; min-width: 35px"
+                >MEWC:</span
+              >
+              <span id="ttf-mewc" class="value" style="font-size: 1.4em"
+                >—</span
+              >
+            </div>
+          </div>
+          <div class="subtext" style="margin-top: 8px">Statistical average</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label
+          class="worker-toggle"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8em;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="worker-mode-toggle"
+            checked
+            style="
+              accent-color: #05a532;
+              width: 16px;
+              height: 16px;
+              cursor: pointer;
+            "
+          />
+          <span>Compact worker names</span>
+        </label>
+        <span style="font-size: 0.7em; opacity: 0.55"
+          >(Toggle to show full wallet.worker identifiers)</span
+        >
+        <div class="maintenance-group" aria-label="Maintenance actions">
+          <button
+            id="flush-hashrate"
+            class="toolbar-btn"
+            title="Clear rolling window + EMA so fresh hashrate accumulates"
+          >
+            Flush Hashrate Window
+          </button>
+        </div>
+      </div>
+
+      <div class="explorers" aria-label="Explorer quick links">
+        <a
+          href="https://blockchair.com/litecoin"
+          target="_blank"
+          rel="noopener"
+          title="Litecoin Explorer (Blockchair)"
+          ><span class="chain-tag">LTC</span>Explorer</a
+        >
+        <a
+          href="https://blockchair.com/dogecoin"
+          target="_blank"
+          rel="noopener"
+          title="Dogecoin Explorer (Blockchair)"
+          ><span class="chain-tag">DOGE</span>Explorer</a
+        >
+        <a
+          href="https://explorer.mewccrypto.com"
+          target="_blank"
+          rel="noopener"
+          title="Meowcoin Explorer"
+          ><span class="chain-tag">MEWC</span>Explorer</a
+        >
+      </div>
+
+      <!-- Daemon Status Section -->
+      <div class="section">
+        <h2
+          style="cursor: pointer; user-select: none"
+          onclick="toggleDaemonStatus()"
+        >
+          <span id="daemon-toggle-icon">▼</span> Blockchain Daemon Status
+        </h2>
+        <div id="daemon-status-content">
+          <div class="stats-grid" style="margin-top: 16px">
+            <!-- Litecoin Daemon -->
+            <div class="stat-card">
+              <h3>
+                <img
+                  src="/static/litecoin-logo.png"
+                  alt="LTC"
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />
+                Litecoin Node
+              </h3>
+              <div
+                style="margin-top: 12px; font-size: 0.85em; line-height: 1.6"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Status:</span>
+                  <span id="ltc-daemon-status" style="font-weight: 600">—</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Sync:</span>
+                  <span id="ltc-sync-progress" style="font-weight: 600">—</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Connections:</span>
+                  <span id="ltc-connections" style="font-weight: 600">—</span>
+                </div>
+                <div style="display: flex; justify-content: space-between">
+                  <span style="opacity: 0.7">Version:</span>
+                  <span id="ltc-version" style="font-weight: 600">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dogecoin Daemon -->
+            <div class="stat-card">
+              <h3>
+                <img
+                  src="/static/dogecoin-logo.png"
+                  alt="DOGE"
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />
+                Dogecoin Node
+              </h3>
+              <div
+                style="margin-top: 12px; font-size: 0.85em; line-height: 1.6"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Status:</span>
+                  <span id="doge-daemon-status" style="font-weight: 600"
+                    >—</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Sync:</span>
+                  <span id="doge-sync-progress" style="font-weight: 600"
+                    >—</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Connections:</span>
+                  <span id="doge-connections" style="font-weight: 600">—</span>
+                </div>
+                <div style="display: flex; justify-content: space-between">
+                  <span style="opacity: 0.7">Version:</span>
+                  <span id="doge-version" style="font-weight: 600">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Meowcoin Daemon -->
+            <div class="stat-card">
+              <h3>
+                <img
+                  src="/static/meowcoin-logo.png"
+                  alt="MEWC"
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />
+                Meowcoin Node
+              </h3>
+              <div
+                style="margin-top: 12px; font-size: 0.85em; line-height: 1.6"
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Status:</span>
+                  <span id="mewc-daemon-status" style="font-weight: 600"
+                    >—</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Sync:</span>
+                  <span id="mewc-sync-progress" style="font-weight: 600"
+                    >—</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <span style="opacity: 0.7">Connections:</span>
+                  <span id="mewc-connections" style="font-weight: 600">—</span>
+                </div>
+                <div style="display: flex; justify-content: space-between">
+                  <span style="opacity: 0.7">Version:</span>
+                  <span id="mewc-version" style="font-weight: 600">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>
+          <span class="live-indicator"></span>Active Miners
+          <span
+            id="vardiff-badge"
+            class="badge"
+            style="
+              display: none;
+              margin-left: 12px;
+              font-size: 0.6em;
+              padding: 4px 10px;
+              background: #057c32;
+              vertical-align: middle;
+            "
+            title="Variable difficulty is enabled - difficulty adjusts per miner to target 15s share intervals"
+            >VarDiff: Enabled</span
+          >
+        </h2>
+        <div class="table-wrapper">
+          <table id="miners-table" aria-label="Active Miners">
+            <thead>
+              <tr>
+                <th>Worker</th>
+                <th>Software</th>
+                <th class="col-num">Difficulty</th>
+                <th class="col-num">Hashrate</th>
+                <th class="col-num">Share Intvl</th>
+                <th class="col-num">Uptime</th>
+              </tr>
+            </thead>
+            <tbody id="miners-body">
+              <tr>
+                <td colspan="6" class="no-data">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>🎉 Recent Blocks</h2>
+        <div
+          class="dual-blocks"
+          style="
+            display: grid;
+            gap: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+          "
+        >
+          <div class="subsection">
+            <h3
+              style="
+                margin: 0 0 10px 0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 1em;
+              "
+            >
+              <span class="badge badge-ltc"
+                ><img
+                  src="/static/litecoin-logo.png"
+                  alt=""
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />LTC</span
+              >
+              <span style="opacity: 0.75; font-weight: 500">Blocks</span>
+            </h3>
+            <div class="table-wrapper">
+              <table id="ltc-blocks-table" aria-label="Recent LTC Blocks">
+                <thead>
+                  <tr>
+                    <th class="col-num">Height</th>
+                    <th>Block Hash</th>
+                    <th>Worker</th>
+                    <th>Status</th>
+                    <th class="col-num">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="ltc-blocks-body">
+                  <tr>
+                    <td colspan="5" class="no-data">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="subsection">
+            <h3
+              style="
+                margin: 0 0 10px 0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 1em;
+              "
+            >
+              <span class="badge badge-doge"
+                ><img
+                  src="/static/dogecoin-logo.png"
+                  alt=""
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />DOGE</span
+              >
+              <span style="opacity: 0.75; font-weight: 500">Blocks</span>
+            </h3>
+            <div class="table-wrapper">
+              <table id="doge-blocks-table" aria-label="Recent DOGE Blocks">
+                <thead>
+                  <tr>
+                    <th class="col-num">Height</th>
+                    <th>Block Hash</th>
+                    <th>Worker</th>
+                    <th>Status</th>
+                    <th class="col-num">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="doge-blocks-body">
+                  <tr>
+                    <td colspan="5" class="no-data">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="subsection">
+            <h3
+              style="
+                margin: 0 0 10px 0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 1em;
+              "
+            >
+              <span class="badge badge-mewc"
+                ><img
+                  src="/static/meowcoin-logo.png"
+                  alt=""
+                  class="chain-logo"
+                  onerror="this.style.display='none'"
+                />MEWC</span
+              >
+              <span style="opacity: 0.75; font-weight: 500">Blocks</span>
+            </h3>
+            <div class="table-wrapper">
+              <table id="mewc-blocks-table" aria-label="Recent MEWC Blocks">
+                <thead>
+                  <tr>
+                    <th class="col-num">Height</th>
+                    <th>Block Hash</th>
+                    <th>Worker</th>
+                    <th>Status</th>
+                    <th class="col-num">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="mewc-blocks-body">
+                  <tr>
+                    <td colspan="5" class="no-data">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>💰 Payout Addresses</h2>
+        <div class="table-wrapper">
+          <table aria-label="Payout Addresses">
+            <thead>
+              <tr>
+                <th>Chain</th>
+                <th>Address</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="payouts-body">
+              <tr>
+                <td colspan="3" class="no-data">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        class="status-bar"
+        id="status-bar"
+        style="
+          margin-top: 30px;
+          padding: 16px 24px;
+          background: rgba(255, 255, 255, 0.05);
+          border-radius: 8px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 24px;
+          align-items: center;
+          font-size: 0.85em;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        "
+      >
+        <div style="font-weight: 600; opacity: 0.7; margin-right: 8px">
+          System Configuration:
+        </div>
+        <div id="status-vardiff" class="status-item" style="display: none">
+          <span style="color: #05a532; margin-right: 4px">●</span>
+          <span title="Variable difficulty is enabled">VarDiff</span>
+          <span
+            class="status-detail"
+            style="opacity: 0.6; margin-left: 6px; font-size: 0.9em"
+          ></span>
+        </div>
+        <div id="status-zmq" class="status-item" style="display: none">
+          <span style="color: #05a532; margin-right: 4px">●</span>
+          <span title="ZeroMQ block notifications enabled">ZMQ</span>
+        </div>
+        <div
+          id="status-notifications"
+          class="status-item"
+          style="display: none"
+        >
+          <span style="color: #05a532; margin-right: 4px">●</span>
+          <span>Notifications</span>
+          <span
+            class="status-detail"
+            style="opacity: 0.6; margin-left: 6px; font-size: 0.9em"
+          ></span>
+        </div>
+        <div id="status-database" class="status-item" style="display: none">
+          <span style="color: #05a532; margin-right: 4px">●</span>
+          <span title="Database logging enabled">Database</span>
+        </div>
+        <div id="status-stratum" class="status-item" style="opacity: 0.7">
+          <span style="opacity: 0.5; margin-right: 4px">•</span>
+          <span title="Stratum server port">Port:</span>
+          <span class="status-detail" style="margin-left: 4px; font-weight: 500"
+            >—</span
+          >
+        </div>
+        <div id="status-loading" style="opacity: 0.5; font-style: italic">
+          Loading configuration...
+        </div>
+      </div>
+
+      <div class="update-time">
+        Last updated: <span id="last-update">Never</span>
+      </div>
+    </div>
+
+    <script>
+      // Insert floating theme toggle at runtime (ensures CSS loaded)
+      (function createFloatingThemeToggle() {
+        const fab = document.createElement("button");
+        fab.id = "theme-toggle";
+        fab.className = "theme-toggle-fab";
+        fab.innerHTML =
+          '<span class="icon" aria-hidden="true">🌙</span><span class="label">Light Mode</span>';
+        document.body.appendChild(fab);
+      })();
+
+      function formatHashrate(miner) {
+        // Use the new hashrate_display field if available, otherwise fallback to old format
+        if (miner.hashrate_display) {
+          return miner.hashrate_display;
+        }
+        // Fallback for backward compatibility
+        const mhs = miner.hashrate_mhs || 0;
+        if (mhs === 0) {
+          return "0.00 H/s";
+        }
+        if (mhs >= 1000) {
+          return (mhs / 1000).toFixed(2) + " GH/s";
+        }
+        return mhs.toFixed(2) + " MH/s";
+      }
+
+      function formatUptime(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+
+        if (hours > 0) {
+          return `${hours}h ${minutes}m`;
+        } else if (minutes > 0) {
+          return `${minutes}m ${secs}s`;
+        }
+        return `${secs}s`;
+      }
+
+      function formatTime(timestamp) {
+        const date = new Date(timestamp * 1000);
+        const now = new Date();
+        const diff = Math.floor((now - date) / 1000);
+
+        if (diff < 60) return `${diff}s ago`;
+        if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return `${Math.floor(diff / 86400)}d ago`;
+      }
+
+      function shortenHash(hash) {
+        if (!hash) return "";
+        if (hash.length <= 20) return hash;
+        return hash.substring(0, 10) + "..." + hash.substring(hash.length - 10);
+      }
+
+      function copyToClipboard(text, button) {
+        if (!navigator.clipboard) {
+          // Fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+          } catch (e) {}
+          document.body.removeChild(ta);
+        } else {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        if (button) {
+          button.classList.add("copied");
+          const original = button.textContent;
+          button.textContent = "Copied";
+          setTimeout(() => {
+            button.classList.remove("copied");
+            button.textContent = original;
+          }, 1200);
+        }
+      }
+
+      // Toggle daemon status section visibility
+      function toggleDaemonStatus() {
+        const content = document.getElementById("daemon-status-content");
+        const header = document.querySelector(
+          ".section h2[onclick='toggleDaemonStatus()']"
+        );
+        if (!content || !header) return;
+
+        if (content.style.display === "none") {
+          content.style.display = "grid";
+          header.textContent = "▼ Blockchain Daemon Status";
+        } else {
+          content.style.display = "none";
+          header.textContent = "▶ Blockchain Daemon Status";
+        }
+      }
+
+      // Update daemon status information
+      async function updateDaemonStatus() {
+        try {
+          const response = await fetch("/api/daemon-status");
+          if (!response.ok) throw new Error("Failed to fetch daemon status");
+
+          const data = await response.json();
+
+          // Update LTC daemon
+          updateDaemonCard("ltc", data.ltc);
+
+          // Update DOGE daemon
+          updateDaemonCard("doge", data.doge);
+
+          // Update MEWC daemon
+          updateDaemonCard("mewc", data.mewc);
+        } catch (error) {
+          console.error("Error updating daemon status:", error);
+          // Show error state
+          ["ltc", "doge", "mewc"].forEach((chain) => {
+            const statusEl = document.getElementById(`${chain}-daemon-status`);
+            if (statusEl) statusEl.textContent = "Error";
+          });
+        }
+      }
+
+      // Helper function to update individual daemon card
+      function updateDaemonCard(chain, info) {
+        if (!info) return;
+
+        // Update status
+        const statusEl = document.getElementById(`${chain}-daemon-status`);
+        if (statusEl) {
+          if (info.error) {
+            statusEl.textContent = "Error";
+            statusEl.style.color = "#ff6b6b";
+          } else if (info.syncing) {
+            statusEl.textContent = "Syncing";
+            statusEl.style.color = "#f1c40f";
+          } else {
+            statusEl.textContent = "Synced";
+            statusEl.style.color = "#2ecc71";
+          }
+        }
+
+        // Update sync progress
+        const syncEl = document.getElementById(`${chain}-sync-progress`);
+        if (syncEl) {
+          if (info.error) {
+            syncEl.textContent = "—";
+          } else if (info.syncing) {
+            const progress = info.verification_progress
+              ? (info.verification_progress * 100).toFixed(2)
+              : "0.00";
+            syncEl.textContent = `${progress}% (${info.blocks || 0} blocks)`;
+          } else {
+            syncEl.textContent = `${info.blocks || 0} blocks`;
+          }
+        }
+
+        // Update connections
+        const connEl = document.getElementById(`${chain}-connections`);
+        if (connEl) {
+          connEl.textContent = info.error ? "—" : `${info.connections || 0}`;
+        }
+
+        // Update version
+        const versionEl = document.getElementById(`${chain}-version`);
+        if (versionEl) {
+          versionEl.textContent = info.error ? "—" : info.version || "Unknown";
+        }
+      }
+
+      // Show only the worker name (suffix) to reduce width; keep full in tooltip
+      let workerCompactMode = true;
+
+      function displayWorker(full) {
+        if (!full) return "";
+        if (!workerCompactMode) return full; // full mode
+        if (full.includes(".")) {
+          const parts = full.split(".");
+          for (let i = parts.length - 1; i >= 0; i--) {
+            if (parts[i]) return parts[i];
+          }
+        }
+        return full;
+      }
+
+      function formatTTF(seconds) {
+        if (!seconds || seconds <= 0) return "—";
+
+        const MINUTE = 60;
+        const HOUR = 60 * MINUTE;
+        const DAY = 24 * HOUR;
+        const WEEK = 7 * DAY;
+        const MONTH = 30 * DAY; // Approximate
+
+        if (seconds < MINUTE) {
+          return `${Math.round(seconds)}s`;
+        } else if (seconds < HOUR) {
+          const mins = seconds / MINUTE;
+          return `${mins.toFixed(1)}m`;
+        } else if (seconds < DAY) {
+          const hours = seconds / HOUR;
+          return `${hours.toFixed(1)}h`;
+        } else if (seconds < WEEK) {
+          const days = seconds / DAY;
+          return `${days.toFixed(1)}d`;
+        } else if (seconds < MONTH) {
+          const weeks = seconds / WEEK;
+          return `${weeks.toFixed(1)}w`;
+        } else {
+          const months = seconds / MONTH;
+          return `${months.toFixed(1)}mo`;
+        }
+      }
+
+      function formatDifficulty(diff) {
+        if (!diff || diff === 0) return "—";
+
+        // For Scrypt mining (LTC/DOGE/MEWC), difficulty is typically in millions/billions
+        if (diff >= 1000000000) {
+          return `${(diff / 1000000000).toFixed(2)}B`;
+        } else if (diff >= 1000000) {
+          return `${(diff / 1000000).toFixed(2)}M`;
+        } else if (diff >= 1000) {
+          return `${(diff / 1000).toFixed(2)}K`;
+        } else {
+          return diff.toFixed(2);
+        }
+      }
+
+      async function updateMiners() {
+        try {
+          const response = await fetch("/api/miners");
+          const data = await response.json();
+
+          // Update VarDiff badge visibility
+          const vardiffBadge = document.getElementById("vardiff-badge");
+          if (vardiffBadge) {
+            vardiffBadge.style.display = data.vardiff_enabled
+              ? "inline-block"
+              : "none";
+          }
+
+          const instantMode = document.getElementById(
+            "mode-toggle-hashrate"
+          ).checked;
+          let displayStr, relErr, sharesWin;
+          if (instantMode) {
+            displayStr =
+              data.total_instant_display || data.total_hashrate_display;
+          } else {
+            displayStr = data.total_ema_display || data.total_hashrate_display;
+          }
+          if (displayStr) {
+            const parts = displayStr.split(" ");
+            document.getElementById("total-hashrate").textContent = parts[0];
+            document.getElementById("total-hashrate-unit").textContent =
+              parts[1] || "H/s";
+          }
+          relErr = data.total_rel_error_est ?? 1.0;
+          sharesWin = data.total_shares_in_window ?? 0;
+          const confEl = document.getElementById("total-hashrate-conf");
+          if (sharesWin > 0) {
+            const pct = (relErr * 100).toFixed(relErr * 100 >= 10 ? 1 : 2);
+            confEl.textContent = `±${pct}%`;
+            confEl.style.display = "inline-block";
+            // Color scale: green (<5%), amber (<15%), red otherwise
+            let bg;
+            if (relErr < 0.05) bg = "#057c32";
+            else if (relErr < 0.15) bg = "#a66b00";
+            else bg = "#a60000";
+            confEl.style.background = bg;
+          } else {
+            confEl.style.display = "none";
+          }
+          document.getElementById("hashrate-subtext").textContent = instantMode
+            ? "Instant window-based aggregate hashrate"
+            : "EMA-smoothed aggregate hashrate";
+          document.getElementById("miner-count").textContent = data.miner_count;
+
+          const tbody = document.getElementById("miners-body");
+          if (data.miners.length === 0) {
+            tbody.innerHTML =
+              '<tr><td colspan="6" class="no-data">No miners connected</td></tr>';
+          } else {
+            tbody.innerHTML = data.miners
+              .map((miner) => {
+                const diffCell =
+                  miner.assigned_difficulty != null
+                    ? miner.assigned_difficulty.toFixed(10)
+                    : "—";
+                const hashrateTooltip = [
+                  `Assigned diff: ${miner.assigned_difficulty ?? "n/a"}`,
+                  `Instant: ${(miner.hashrate_instant_hs ?? 0).toFixed(2)} H/s`,
+                  `EMA: ${(miner.hashrate_ema_hs ?? 0).toFixed(2)} H/s`,
+                  `Shares: ${miner.shares_in_window}`,
+                  `Rel Err: ±${((miner.rel_error_est || 0) * 100).toFixed(1)}%`,
+                ].join("&#10;");
+                let shareIntvlDisplay = "—";
+                let shareIntvlTooltip = "No interval data yet";
+                if (
+                  miner.share_blended_interval != null &&
+                  miner.share_blended_interval > 0 &&
+                  miner.target_interval
+                ) {
+                  const blended = miner.share_blended_interval;
+                  const target = miner.target_interval;
+                  const pct = (blended / target) * 100;
+                  const avg = miner.share_avg_interval;
+                  const ema = miner.share_ema_interval;
+                  shareIntvlDisplay =
+                    `${blended.toFixed(1)}s` +
+                    '<br/><span style="opacity:.7;font-size:.7em">' +
+                    pct.toFixed(0) +
+                    "%</span>";
+                  shareIntvlTooltip = [
+                    `Target: ${target.toFixed(1)}s`,
+                    avg ? `Avg: ${avg.toFixed(1)}s` : null,
+                    ema ? `EMA: ${ema.toFixed(1)}s` : null,
+                    `Blended: ${blended.toFixed(1)}s (${pct.toFixed(0)}%)`,
+                  ]
+                    .filter(Boolean)
+                    .join("&#10;");
+                }
+                return `
+                <tr>
+                  <td title="${miner.worker}">${displayWorker(
+                  miner.worker
+                )}</td>
+                  <td>${miner.software || ""}</td>
+                  <td class=\"col-num\" title=\"Assigned difficulty (raw value)\">${diffCell}</td>
+                  <td class=\"col-num\" title=\"${hashrateTooltip}\">${formatHashrate(
+                  miner
+                )}</td>
+                  <td class=\"col-num\" title=\"${shareIntvlTooltip}\">${shareIntvlDisplay}</td>
+                  <td class=\"col-num\">${formatUptime(
+                    miner.uptime_seconds || 0
+                  )}</td>
+                </tr>`;
+              })
+              .join("");
+          }
+        } catch (error) {
+          console.error("Error fetching miners:", error);
+        }
+      }
+
+      async function updateStats() {
+        try {
+          const response = await fetch("/api/stats");
+          const data = await response.json();
+
+          document.getElementById("ltc-blocks").textContent =
+            data.blocks.LTC || 0;
+          document.getElementById("doge-blocks").textContent =
+            data.blocks.DOGE || 0;
+          document.getElementById("mewc-blocks").textContent =
+            data.blocks.MEWC || 0;
+          if (data.blocks_all_time) {
+            const ltcEl = document.getElementById("ltc-blocks-alltime");
+            const dogeEl = document.getElementById("doge-blocks-alltime");
+            const mewcEl = document.getElementById("mewc-blocks-alltime");
+            if (ltcEl)
+              ltcEl.textContent =
+                "All time: " + (data.blocks_all_time.LTC || 0).toLocaleString();
+            if (dogeEl)
+              dogeEl.textContent =
+                "All time: " +
+                (data.blocks_all_time.DOGE || 0).toLocaleString();
+            if (mewcEl)
+              mewcEl.textContent =
+                "All time: " +
+                (data.blocks_all_time.MEWC || 0).toLocaleString();
+          }
+          document.getElementById("acceptance-rate").textContent =
+            data.acceptance_rate.toFixed(2);
+          document.getElementById("total-shares").textContent =
+            data.total_shares.toLocaleString();
+          // Network heights & difficulty (LTC/DOGE/MEWC)
+          try {
+            const ltcHeight = data.current_height_ltc;
+            const dogeHeight = data.current_height_doge;
+            const mewcHeight = data.current_height_mewc;
+            const ltcDiff = data.current_ltc_difficulty;
+            const dogeDiff = data.current_doge_difficulty;
+            const mewcDiff = data.current_mewc_difficulty;
+
+            // Update LTC network card
+            const ltcHeightEl = document.getElementById("ltc-height");
+            const ltcDiffEl = document.getElementById("ltc-difficulty");
+            if (ltcHeightEl && ltcHeight != null) {
+              ltcHeightEl.textContent = ltcHeight;
+              ltcHeightEl.title = `LTC blockchain height: ${ltcHeight}`;
+            }
+            if (ltcDiffEl && ltcDiff != null) {
+              ltcDiffEl.textContent = formatDifficulty(ltcDiff);
+              ltcDiffEl.title = `LTC network difficulty: ${ltcDiff.toLocaleString()}`;
+            }
+
+            // Update DOGE network card
+            const dogeHeightEl = document.getElementById("doge-height");
+            const dogeDiffEl = document.getElementById("doge-difficulty");
+            if (dogeHeightEl && dogeHeight != null) {
+              dogeHeightEl.textContent = dogeHeight;
+              dogeHeightEl.title = `DOGE blockchain height: ${dogeHeight}`;
+            }
+            if (dogeDiffEl && dogeDiff != null) {
+              dogeDiffEl.textContent = formatDifficulty(dogeDiff);
+              dogeDiffEl.title = `DOGE network difficulty: ${dogeDiff.toLocaleString()}`;
+            }
+
+            // Update MEWC network card
+            const mewcHeightEl = document.getElementById("mewc-height");
+            const mewcDiffEl = document.getElementById("mewc-difficulty");
+            if (mewcHeightEl && mewcHeight != null) {
+              mewcHeightEl.textContent = mewcHeight;
+              mewcHeightEl.title = `MEWC blockchain height: ${mewcHeight}`;
+            }
+            if (mewcDiffEl && mewcDiff != null) {
+              mewcDiffEl.textContent = formatDifficulty(mewcDiff);
+              mewcDiffEl.title = `MEWC network difficulty: ${mewcDiff.toLocaleString()}`;
+            }
+          } catch (e) {
+            /* ignore */
+          }
+          if (data.shares_since_last_block != null) {
+            document.getElementById("shares-since-block").textContent =
+              data.shares_since_last_block.toLocaleString();
+            if (data.last_block_time) {
+              const ageSec = Math.max(
+                0,
+                Math.floor(Date.now() / 1000 - data.last_block_time)
+              );
+              let ageStr;
+              if (ageSec < 60) ageStr = ageSec + "s";
+              else if (ageSec < 3600) ageStr = Math.floor(ageSec / 60) + "m";
+              else if (ageSec < 86400) ageStr = Math.floor(ageSec / 3600) + "h";
+              else ageStr = Math.floor(ageSec / 86400) + "d";
+              const ageEl = document.getElementById("shares-since-block-age");
+              ageEl.textContent = ageStr;
+              ageEl.title = new Date(data.last_block_time * 1000).toISOString();
+            } else {
+              document.getElementById("shares-since-block-age").textContent =
+                "—";
+            }
+          } else {
+            document.getElementById("shares-since-block").textContent = "—";
+            document.getElementById("shares-since-block-age").textContent = "—";
+          }
+
+          // Update TTF estimates
+          const ttfLtcEl = document.getElementById("ttf-ltc");
+          const ttfDogeEl = document.getElementById("ttf-doge");
+          const ttfMewcEl = document.getElementById("ttf-mewc");
+          if (ttfLtcEl) {
+            ttfLtcEl.textContent = formatTTF(data.ttf_ltc_seconds);
+            ttfLtcEl.title = data.ttf_ltc_seconds
+              ? `${Math.round(data.ttf_ltc_seconds).toLocaleString()} seconds`
+              : "No hashrate data";
+          }
+          if (ttfDogeEl) {
+            ttfDogeEl.textContent = formatTTF(data.ttf_doge_seconds);
+            ttfDogeEl.title = data.ttf_doge_seconds
+              ? `${Math.round(data.ttf_doge_seconds).toLocaleString()} seconds`
+              : "No hashrate data";
+          }
+          if (ttfMewcEl) {
+            ttfMewcEl.textContent = formatTTF(data.ttf_mewc_seconds);
+            ttfMewcEl.title = data.ttf_mewc_seconds
+              ? `${Math.round(data.ttf_mewc_seconds).toLocaleString()} seconds`
+              : "No hashrate data";
+          }
+        } catch (error) {
+          console.error("Error fetching stats:", error);
+        }
+      }
+
+      async function updateBlocks() {
+        try {
+          const response = await fetch("/api/blocks?limit=40");
+          const data = await response.json();
+
+          const ltcBody = document.getElementById("ltc-blocks-body");
+          const dogeBody = document.getElementById("doge-blocks-body");
+          const mewcBody = document.getElementById("mewc-blocks-body");
+
+          const ltcBlocks = data.blocks.filter((b) => b.chain === "LTC");
+          const dogeBlocks = data.blocks.filter((b) => b.chain === "DOGE");
+          const mewcBlocks = data.blocks.filter((b) => b.chain === "MEWC");
+
+          function renderBlockRow(block) {
+            const absTime = new Date(block.timestamp * 1000).toISOString();
+            let explorerBase;
+            if (block.chain === "LTC") {
+              explorerBase = "https://blockchair.com/litecoin/block/";
+            } else if (block.chain === "DOGE") {
+              explorerBase = "https://blockchair.com/dogecoin/block/";
+            } else {
+              explorerBase = "https://explorer.mewccrypto.com/block/";
+            }
+            return `
+              <tr>
+                <td class="col-num">${block.height}</td>
+                <td class="hash-short">
+                  <div class="copy-wrap" title="${block.block_hash}">
+                    <a class="hash-link" href="${
+                      explorerBase + block.block_hash
+                    }" target="_blank" rel="noopener" aria-label="View block on explorer">${shortenHash(
+              block.block_hash
+            )}</a>
+                    <button class="copy-btn" onclick="copyToClipboard('${
+                      block.block_hash
+                    }', this)" aria-label="Copy block hash">Copy</button>
+                  </div>
+                </td>
+                <td title="${block.worker}">${displayWorker(block.worker)}</td>
+                <td><span class="badge badge-${
+                  block.accepted ? "accepted" : "rejected"
+                }">${block.accepted ? "Accepted" : "Rejected"}</span></td>
+                <td class="col-num" title="${absTime}">${formatTime(
+              block.timestamp
+            )}</td>
+              </tr>`;
+          }
+
+          ltcBody.innerHTML = ltcBlocks.length
+            ? ltcBlocks.map(renderBlockRow).join("")
+            : '<tr><td colspan="5" class="no-data">No LTC blocks yet</td></tr>';
+          dogeBody.innerHTML = dogeBlocks.length
+            ? dogeBlocks.map(renderBlockRow).join("")
+            : '<tr><td colspan="5" class="no-data">No DOGE blocks yet</td></tr>';
+          mewcBody.innerHTML = mewcBlocks.length
+            ? mewcBlocks.map(renderBlockRow).join("")
+            : '<tr><td colspan="5" class="no-data">No MEWC blocks yet</td></tr>';
+        } catch (error) {
+          console.error("Error fetching blocks:", error);
+          document.getElementById("ltc-blocks-body").innerHTML =
+            '<tr><td colspan="5" class="no-data">Error</td></tr>';
+          document.getElementById("doge-blocks-body").innerHTML =
+            '<tr><td colspan="5" class="no-data">Error</td></tr>';
+          document.getElementById("mewc-blocks-body").innerHTML =
+            '<tr><td colspan="5" class="no-data">Error</td></tr>';
+        }
+      }
+
+      async function updatePayouts() {
+        try {
+          const response = await fetch("/api/payouts");
+          const data = await response.json();
+
+          const tbody = document.getElementById("payouts-body");
+          const rows = [];
+
+          // LTC payout info
+          if (data.ltc_address) {
+            const source =
+              data.ltc_source === "first_miner" ? "First Miner" : "Config";
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-ltc"><img src="/static/litecoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">LTC</span></td>
+                            <td class="hash-short"><div class="copy-wrap" title="${
+                              data.ltc_address
+                            }"><a class="hash-link" href="https://blockchair.com/litecoin/address/${
+              data.ltc_address
+            }" target="_blank" rel="noopener" aria-label="View LTC address on explorer">${shortenHash(
+              data.ltc_address
+            )}</a><button class="copy-btn" onclick="copyToClipboard('${
+              data.ltc_address
+            }', this)" aria-label="Copy LTC address">Copy</button></div></td>
+                            <td>${source}</td>
+                        </tr>
+                    `);
+          } else {
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-ltc"><img src="/static/litecoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">LTC</span></td>
+                            <td><em>Will be set by first miner</em></td>
+                            <td>Auto</td>
+                        </tr>
+                    `);
+          }
+
+          // DOGE payout info
+          if (data.doge_address) {
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-doge"><img src="/static/dogecoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">DOGE</span></td>
+              <td class="hash-short"><div class="copy-wrap" title="${
+                data.doge_address
+              }"><a class="hash-link" href="https://blockchair.com/dogecoin/address/${
+              data.doge_address
+            }" target="_blank" rel="noopener" aria-label="View DOGE address on explorer">${shortenHash(
+              data.doge_address
+            )}</a><button class="copy-btn" onclick="copyToClipboard('${
+              data.doge_address
+            }', this)" aria-label="Copy DOGE address">Copy</button></div></td>
+                            <td>Config (.env)</td>
+                        </tr>
+                    `);
+          } else {
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-doge"><img src="/static/dogecoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">DOGE</span></td>
+                            <td><em>Not configured (LTC only)</em></td>
+                            <td>Disabled</td>
+                        </tr>
+                    `);
+          }
+
+          // MEWC payout info
+          if (data.mewc_address) {
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-mewc"><img src="/static/meowcoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">MEWC</span></td>
+              <td class="hash-short"><div class="copy-wrap" title="${
+                data.mewc_address
+              }"><a class="hash-link" href="https://explorer.mewccrypto.com/address/${
+              data.mewc_address
+            }" target="_blank" rel="noopener" aria-label="View MEWC address on explorer">${shortenHash(
+              data.mewc_address
+            )}</a><button class="copy-btn" onclick="copyToClipboard('${
+              data.mewc_address
+            }', this)" aria-label="Copy MEWC address">Copy</button></div></td>
+                            <td>Config (.env)</td>
+                        </tr>
+                    `);
+          } else {
+            rows.push(`
+                        <tr>
+                            <td><span class="badge badge-mewc"><img src="/static/meowcoin-logo.png" alt="" class="chain-logo" onerror="this.style.display='none'">MEWC</span></td>
+                            <td><em>Not configured (LTC only)</em></td>
+                            <td>Disabled</td>
+                        </tr>
+                    `);
+          }
+
+          tbody.innerHTML = rows.join("");
+        } catch (error) {
+          console.error("Error fetching payouts:", error);
+          document.getElementById("payouts-body").innerHTML =
+            '<tr><td colspan="3" class="no-data">Error loading payout info</td></tr>';
+        }
+      }
+
+      async function updateSystemConfig() {
+        try {
+          const response = await fetch("/api/system/config");
+          const config = await response.json();
+
+          // Hide loading indicator
+          const loadingEl = document.getElementById("status-loading");
+          if (loadingEl) loadingEl.style.display = "none";
+
+          // VarDiff status
+          const vardiffEl = document.getElementById("status-vardiff");
+          if (config.vardiff?.enabled) {
+            vardiffEl.style.display = "flex";
+            const detail = vardiffEl.querySelector(".status-detail");
+            detail.textContent = `(target: ${config.vardiff.target_interval}s)`;
+            detail.title = `Min: ${config.vardiff.min_difficulty}, Max: ${config.vardiff.max_difficulty}`;
+          }
+
+          // ZMQ status
+          const zmqEl = document.getElementById("status-zmq");
+          if (config.zmq?.enabled) {
+            zmqEl.style.display = "flex";
+          }
+
+          // Notifications status
+          const notifEl = document.getElementById("status-notifications");
+          const notifServices = [];
+          if (config.notifications?.discord) notifServices.push("Discord");
+          if (config.notifications?.telegram) notifServices.push("Telegram");
+          if (notifServices.length > 0) {
+            notifEl.style.display = "flex";
+            const detail = notifEl.querySelector(".status-detail");
+            detail.textContent = `(${notifServices.join(", ")})`;
+          }
+
+          // Database status
+          const dbEl = document.getElementById("status-database");
+          if (config.database?.enabled) {
+            dbEl.style.display = "flex";
+          }
+
+          // Stratum port (always show)
+          const stratumEl = document.getElementById("status-stratum");
+          if (config.stratum?.port) {
+            const detail = stratumEl.querySelector(".status-detail");
+            detail.textContent = config.stratum.port;
+            stratumEl.title = `Stratum server listening on port ${config.stratum.port}`;
+          }
+        } catch (error) {
+          console.error("Error fetching system config:", error);
+          const loadingEl = document.getElementById("status-loading");
+          if (loadingEl) {
+            loadingEl.textContent = "Error loading configuration";
+            loadingEl.style.color = "#ff6b6b";
+          }
+        }
+      }
+
+      function updateAll() {
+        updateMiners();
+        updateStats();
+        updateBlocks();
+        updatePayouts();
+        updateDaemonStatus();
+        document.getElementById("last-update").textContent =
+          new Date().toLocaleTimeString();
+      }
+
+      // Initial load
+      updateAll();
+      updateSystemConfig(); // Load system config once on startup
+
+      // Auto-refresh every 5 seconds
+      setInterval(updateAll, 5000);
+
+      // Worker name compact/full toggle logic
+      (function initWorkerToggle() {
+        const stored = localStorage.getItem("workerCompactMode");
+        if (stored === "full") {
+          workerCompactMode = false;
+        }
+        const cb = document.getElementById("worker-mode-toggle");
+        if (cb) {
+          cb.checked = workerCompactMode;
+          cb.addEventListener("change", () => {
+            workerCompactMode = cb.checked;
+            localStorage.setItem(
+              "workerCompactMode",
+              workerCompactMode ? "compact" : "full"
+            );
+            // Re-render without forcing network if desired; simplest: call update
+            updateMiners();
+            updateBlocks();
+          });
+        }
+      })();
+
+      // Flush hashrate button
+      (function initFlushButton() {
+        const btn = document.getElementById("flush-hashrate");
+        if (!btn) return;
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            const res = await fetch("/api/flush_hashrate", { method: "POST" });
+            const js = await res.json();
+            btn.textContent = "Flushed (" + (js.cleared_workers || 0) + ")";
+            setTimeout(() => {
+              btn.textContent = "Flush Hashrate Window";
+              btn.disabled = false;
+              updateMiners();
+            }, 2500);
+          } catch (e) {
+            console.error("Flush failed", e);
+            btn.textContent = "Error";
+            setTimeout(() => {
+              btn.textContent = "Flush Hashrate Window";
+              btn.disabled = false;
+            }, 2500);
+          }
+        });
+      })();
+
+      // Remember hashrate mode toggle
+      (function initHashrateMode() {
+        const cb = document.getElementById("mode-toggle-hashrate");
+        if (!cb) return;
+        const stored = localStorage.getItem("hashrateDisplayMode");
+        if (stored === "instant") cb.checked = true;
+        cb.addEventListener("change", () => {
+          localStorage.setItem(
+            "hashrateDisplayMode",
+            cb.checked ? "instant" : "ema"
+          );
+          // force immediate refresh of miners aggregate view only
+          updateMiners();
+        });
+      })();
+
+      // Theme toggle (light/dark)
+      (function initThemeToggle() {
+        const btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+        const root = document.documentElement;
+        const stored = localStorage.getItem("dashboardTheme");
+        function setLabel() {
+          const isLight = root.getAttribute("data-theme") === "light";
+          const iconSpan = btn.querySelector(".icon");
+          if (isLight) {
+            btn
+              .querySelector(".label")
+              ?.replaceChildren(document.createTextNode("Dark Mode"));
+            if (iconSpan) iconSpan.textContent = "☀️";
+          } else {
+            btn
+              .querySelector(".label")
+              ?.replaceChildren(document.createTextNode("Light Mode"));
+            if (iconSpan) iconSpan.textContent = "🌙";
+          }
+        }
+        if (stored === "light") {
+          root.setAttribute("data-theme", "light");
+        } else {
+          root.removeAttribute("data-theme");
+        }
+        setLabel();
+        btn.addEventListener("click", () => {
+          const isLight = root.getAttribute("data-theme") === "light";
+          // Add fade class for cross-fade effect
+          document.body.classList.remove("theme-fade");
+          void document.body.offsetWidth; // force reflow
+          document.body.classList.add("theme-fade");
+          if (isLight) {
+            root.removeAttribute("data-theme");
+            localStorage.setItem("dashboardTheme", "dark");
+          } else {
+            root.setAttribute("data-theme", "light");
+            localStorage.setItem("dashboardTheme", "light");
+          }
+          setLabel();
+        });
+      })();
+    </script>
+  </body>
+</html>
